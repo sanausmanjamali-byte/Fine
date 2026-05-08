@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ali Finds | Curated Luxury</title>
+  <!-- Google Fonts: Playfair Display for Serifs, Inter for UI -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Font Awesome for Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-color: #0a0a0a;
+      --card-bg: #141414;
+      --accent-gold: #d4af37;
+      --accent-gold-hover: #f1c40f;
+      --text-main: #ffffff;
+      --text-muted: #a0a0a0;
+      --glass: rgba(255, 255, 255, 0.03);
+      --border: rgba(255, 255, 255, 0.1);
+      --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Loading Screen */
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      transition: opacity 0.8s ease;
+    }
+
+    #loader h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: var(--accent-gold);
+      letter-spacing: 8px;
+      text-transform: uppercase;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: scale(0.98); }
+      50% { opacity: 1; transform: scale(1); }
+    }
+
+    /* Main Layout */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 1s ease;
+    }
+
+    .main-content.loaded {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    header {
+      padding: 60px 0;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 50px;
+    }
+
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      margin-bottom: 30px;
+      background: linear-gradient(to right, #fff, var(--accent-gold), #fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    /* Search Bar */
+    .search-container {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+
+    #searchBar {
+      width: 100%;
+      padding: 18px 30px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: var(--transition);
+      backdrop-filter: blur(10px);
+    }
+
+    #searchBar:focus {
+      border-color: var(--accent-gold);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: 0 0 30px rgba(212, 175, 55, 0.1);
+    }
+
+    /* Socials */
+    .socials {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+    }
+
+    .socials a {
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      transition: var(--transition);
+      text-decoration: none;
+    }
+
+    .socials a:hover {
+      color: var(--accent-gold);
+      transform: translateY(-3px);
+    }
+
+    /* Products Grid */
+    #productsContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 30px;
+      padding-bottom: 100px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-10px);
+      border-color: var(--accent-gold);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 350px;
+      background: #1a1a1a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .product-card:hover .product-image img {
+      transform: scale(1.1);
+    }
+
+    .product-info {
+      padding: 25px;
+    }
+
+    .product-category {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .product-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      font-weight: 400;
+    }
+
+    .product-price {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    .buy-btn {
+      margin-top: 20px;
+      display: block;
+      width: 100%;
+      padding: 12px;
+      text-align: center;
+      background: transparent;
+      border: 1px solid var(--accent-gold);
+      color: var(--accent-gold);
+      text-decoration: none;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      transition: var(--transition);
+    }
+
+    .buy-btn:hover {
+      background: var(--accent-gold);
+      color: #000;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header h1 { font-size: 2.5rem; }
+      #loader h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loader">
+    <h1>Ali Finds</h1>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content" id="mainWrapper">
+    <header>
+      <h1>Ali Finds</h1>
+
+      <div class="search-container">
+        <input type="text" id="searchBar" placeholder="Search the collection..." />
+      </div>
+
+      <div class="socials">
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+        <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </header>
+
+    <section id="productsContainer">
+      <!-- Products will be injected here by JS -->
+    </section>
+  </div>
+
+<script type="module">
+
+import {
+  db,
+  collection,
+  getDocs
+} from "./firebase.js";
+
+const container = document.getElementById("productsContainer");
+const searchBar = document.getElementById("searchBar");
+
+let allProducts = [];
+
+// Load Firebase Products
+async function loadProducts() {
+
+  try {
+
+    const querySnapshot = await getDocs(
+      collection(db, "products")
+    );
+
+    allProducts = [];
+
+    querySnapshot.forEach((firebaseDoc) => {
+
+      const data = firebaseDoc.data();
+
+      allProducts.push({
+        id: firebaseDoc.id,
+        name: data.name || "Unnamed Product",
+        price: data.price || "$0",
+        image: data.image || "https://via.placeholder.com/400x500?text=Ali+Finds",
+        link: data.link || "#",
+        category: data.category || "Luxury"
+      });
+
+    });
+
+    renderProducts(allProducts);
+
+  } catch (error) {
+
+    console.error("Firebase Error:", error);
+
+    container.innerHTML = `
+      <h2 style="
+        color:white;
+        text-align:center;
+        width:100%;
+      ">
+        Failed to load products
+      </h2>
+    `;
+  }
+}
+
+// Render Products
+function renderProducts(products) {
+
+  if (!products.length) {
+
+    container.innerHTML = `
+      <h2 style="
+        color:white;
+        text-align:center;
+        width:100%;
+      ">
+        No products found
+      </h2>
+    `;
+
+    return;
+  }
+
+  container.innerHTML = "";
+
+  products.forEach((p) => {
+
+    container.innerHTML += `
+
+      <article class="product-card">
+
+        <div class="product-image">
+
+          <img 
+            src="${p.image}" 
+            alt="${p.name}"
+
+            onerror="
+              this.src='https://via.placeholder.com/400x500?text=Ali+Finds'
+            "
+          >
+
+        </div>
+
+        <div class="product-info">
+
+          <span class="product-category">
+            ${p.category}
+          </span>
+
+          <h2 class="product-title">
+            ${p.name}
+          </h2>
+
+          <p class="product-price">
+            ${p.price}
+          </p>
+
+          <a 
+            href="${p.link}" 
+            target="_blank"
+            class="buy-btn"
+          >
+            Order Now
+          </a>
+
+        </div>
+
+      </article>
+
+    `;
+  });
+}
+
+// Search Functionality
+searchBar.addEventListener("input", () => {
+
+  const value = searchBar.value.toLowerCase();
+
+  const filtered = allProducts.filter((p) =>
+
+    p.name.toLowerCase().includes(value) ||
+
+    p.category.toLowerCase().includes(value)
+
+  );
+
+  renderProducts(filtered);
+
+});
+
+// Loading Screen
+window.onload = async () => {
+
+  await loadProducts();
+
+  const loader = document.getElementById("loader");
+
+  loader.style.opacity = "0";
+
+  setTimeout(() => {
+
+    loader.style.display = "none";
+
+    document
+      .getElementById("mainWrapper")
+      .classList.add("loaded");
+
+  }, 500);
+};
+
+</script>
+</body>
+</html>
